@@ -1,0 +1,56 @@
+import pandas as pd
+
+data = {
+    'StudentID': [1001,1002,1003,1004,1005,1006,1007,1008,1009,1010],
+    'GPA': [3.8,2.5,3.2,2.0,3.5,2.8,3.0,1.9,3.6,2.3],
+    'Attendance': [95,70,85,60,90,75,80,55,92,65],
+    'ProgramInterest': ['Engineering','Business','IT','Arts','Engineering','Business','IT','Arts','Engineering','Business'],
+    'SupportAccess': ['Yes','No','Yes','No','Yes','Yes','No','No','Yes','No'],
+    'Age': [19,22,20,21,18,23,20,22,19,21],
+    'Gender': ['Male','Female','Male','Female','Male','Female','Male','Female','Male','Female'],
+    'Graduated': [1,0,1,0,1,0,1,0,1,0]
+}
+
+df = pd.DataFrame(data)
+df.to_csv('student_data.csv', index=False)
+df.head()
+from sklearn.model_selection import train_test_split
+
+X = df.drop('Graduated', axis=1)
+y = df['Graduated']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+from sklearn.ensemble import RandomForestClassifier
+
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+  from sklearn.metrics import classification_report, confusion_matrix
+
+y_pred = model.predict(X_test)
+
+print("Classification Report:\n", classification_report(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))  
+    import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.metrics import confusion_matrix
+
+# Predict on the test set
+y_pred = model.predict(X_test)
+
+# Create a DataFrame for comparison
+results_df = pd.DataFrame({'Actual': y_test, 'Predicted': y_pred})
+
+# Count combinations of actual vs predicted
+comparison_counts = results_df.groupby(['Actual', 'Predicted']).size().reset_index(name='Count')
+
+# Plot using seaborn
+plt.figure(figsize=(8,6))
+sns.barplot(data=comparison_counts, x='Actual', y='Count', hue='Predicted', palette='Set2')
+
+plt.title('Predicted vs Actual Graduation Outcomes')
+plt.xlabel('Actual Graduation Status (0 = No, 1 = Yes)')
+plt.ylabel('Number of Students')
+plt.legend(title='Predicted')
+plt.tight_layout()
+plt.show()
